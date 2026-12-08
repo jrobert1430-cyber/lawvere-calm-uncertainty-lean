@@ -1,0 +1,55 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{ameloot2013relational}
+Tom~J. Ameloot, Frank Neven, and Jan~Van den Bussche, \emph{Relational transducers for declarative networking}, Journal of the ACM \textbf{60} (2013), no.~2, 15:1--15:38.
+
+\bibitem{baccaert2026generalized}
+Tim Baccaert and Bas Ketsman, \emph{A generalized {CALM} theorem for non-deterministic computation in asynchronous distributed systems}, Information Systems \textbf{138} (2026), 102691.
+
+\bibitem{balegas2015putting}
+Valter Balegas, S\'ergio Duarte, Carla Ferreira, Rodrigo Rodrigues, Nuno Pregui\c{c}a, Mahsa Najafzadeh, and Marc Shapiro, \emph{Putting consistency back into eventual consistency}, Proceedings of the Tenth European Conference on Computer Systems (EuroSys), 2015, pp.~6:1--6:16.
+
+\bibitem{barbara1994demarcation}
+Daniel Barbar\'a and Hector Garcia-Molina, \emph{The demarcation protocol: A technique for maintaining linear arithmetic constraints in distributed database systems}, ACM Transactions on Database Systems \textbf{19} (1994), no.~1, 120--154.
+
+\bibitem{bonsangue1998generalized}
+Marcello~M. Bonsangue, Franck van Breugel, and Jan J. M.~M. Rutten, \emph{Generalized metric spaces: Completion, topology, and powerdomains via the {Yoneda} embedding}, Theoretical Computer Science \textbf{193} (1998), no.~1--2, 1--51.
+
+\bibitem{chaudhuri2010continuity}
+Swarat Chaudhuri, Sumit Gulwani, and Roberto Lublinerman, \emph{Continuity analysis of programs}, Proceedings of the 37th Annual ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages (POPL), 2010, pp.~57--70.
+
+\bibitem{geerts2010krelations}
+Floris Geerts and Antonella Poggi, \emph{On database query languages for {K}-relations}, Journal of Applied Logic \textbf{8} (2010), no.~2, 173--185.
+
+\bibitem{green2007provenance}
+Todd~J. Green, Grigoris Karvounarakis, and Val Tannen, \emph{Provenance semirings}, Proceedings of the 26th ACM SIGMOD-SIGACT-SIGART Symposium on Principles of Database Systems (PODS), 2007, pp.~31--40.
+
+\bibitem{hellerstein2010declarative}
+Joseph~M. Hellerstein, \emph{The declarative imperative: Experiences and conjectures in distributed logic}, ACM SIGMOD Record \textbf{39} (2010), no.~1, 5--19.
+
+\bibitem{hellerstein2026complete}
+\bysame, \emph{Complete {CALM}: A unified criterion for coordination}, arXiv:2602.09435, 2026.
+
+\bibitem{hellerstein2020keeping}
+Joseph~M. Hellerstein and Peter Alvaro, \emph{Keeping {CALM}: When distributed consistency is easy}, Communications of the ACM \textbf{63} (2020), no.~9, 72--81.
+
+\bibitem{lawvere1973metric}
+F.~William Lawvere, \emph{Metric spaces, generalized logic, and closed categories}, Rendiconti del Seminario Matematico e Fisico di Milano \textbf{43} (1973), 135--166.
+
+\bibitem{reed2010distance}
+Jason Reed and Benjamin~C. Pierce, \emph{Distance makes the types grow stronger: A calculus for differential privacy}, Proceedings of the 15th ACM SIGPLAN International Conference on Functional Programming (ICFP), 2010, pp.~157--168.
+
+\bibitem{roy2015homeostasis}
+Sudip Roy, Lucja Kot, Gabriel Bender, Bailu Ding, Hossein Hojjat, Christoph Koch, Nate Foster, and Johannes Gehrke, \emph{The homeostasis protocol: Avoiding transaction coordination through program analysis}, Proceedings of the 2015 ACM SIGMOD International Conference on Management of Data, 2015, pp.~1311--1326.
+
+\bibitem{yu2002design}
+Haifeng Yu and Amin Vahdat, \emph{Design and evaluation of a conit-based continuous consistency model for replicated services}, ACM Transactions on Computer Systems \textbf{20} (2002), no.~3, 239--282.
+
+\end{thebibliography}

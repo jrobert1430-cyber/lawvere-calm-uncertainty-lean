@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization or manuscript, please cite it as below."
+title: "A Quantitative Lawvere-Metric Refinement of CALM: Retraction Moduli, Interpolation-Splitting, and a 2x2 Monotone/Antitone Composition Calculus"
+type: software
+version: "1.1.0"
+date-released: "2026-12-07"
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+repository-code: "https://github.com/jrobert1430-cyber/lawvere-calm-uncertainty-lean"
+authors:
+  - family-names: "Roberts"
+    given-names: "Josh"
+keywords:
+  - distributed computing
+  - CALM theorem
+  - Lawvere metric spaces
+  - monus semirings
+  - Lean 4
+  - formal verification
+abstract: >-
+  A machine-checked Lean 4.36.0 formalization (73 named theorems plus 5 instance blocks,
+  0 sorry, standard axioms only) and accompanying manuscript developing a quantitative
+  Lawvere-metric refinement of CALM: scale-aware retraction moduli in the SpeculativeStep
+  state-pair model, interpolation-splitting unifying meet- and join-splitting, a lax 2x2
+  monotone/antitone composition calculus, and formally verified boundary counterexamples.

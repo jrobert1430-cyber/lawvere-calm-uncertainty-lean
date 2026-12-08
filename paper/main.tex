@@ -1,0 +1,314 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={A Quantitative Lawvere-Metric Refinement of CALM: Retraction Moduli, Interpolation-Splitting, and a 2x2 Monotone/Antitone Composition Calculus},
+  pdfauthor={Josh Roberts}
+}
+\usepackage[expansion=false]{microtype}
+\usepackage{enumitem}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rnn}{\mathbb{R}_{\ge 0}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\ldist}{d}
+\newcommand{\Mmat}{\mathcal{M}}
+\newcommand{\kglob}{\kappa}
+\newcommand{\kscale}{\kappa_\Delta}
+\newcommand{\Lfwd}{L_+}
+
+\title{\textbf{A Quantitative Lawvere-Metric Refinement of CALM:}\\
+\large\textbf{Retraction Moduli, Interpolation-Splitting,}\\
+\large\textbf{and a $2\times 2$ Monotone/Antitone Composition Calculus}}
+\author{Josh Roberts}
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The CALM theorem establishes a qualitative Boolean dichotomy between monotone and non-monotone distributed queries without a compositional calculus for comparing bounded or cancelling non-monotonicities across pipelines.
+We study finite, order-faithful directed Lawvere (quasi-metric) posets $(X, \le, \ldist_X)$ ($\ldist_X(x, y) = 0 \iff x \le y$, directed triangle inequality), covering $\ell_p$-monus metrics on $\Rnn^d$ ($1 \le p \le \infty$), natural-number truncated subtraction, and \L{}ukasiewicz MV-chains. Assigning each query $Q : X \to Y$ a forward modulus $\Lfwd(Q)$, global retraction modulus $\kglob(Q)$, and scale-$\Delta$ retraction modulus $\kscale(Q) \le \kglob(Q)$ yields two contributions:
+(1)~In the \texttt{SpeculativeStep} state-pair model under a rate-bound assumption ($\Delta = r / f_{\mathrm{coord}}$), worst-case retraction is governed by $\kscale(Q)$, giving $\varepsilon \cdot f_{\mathrm{coord}} \ge \kscale(Q)\,r$ (explicit when $Q$ is positively homogeneous, where $\kscale = \kglob$) and recovering the monotone/non-monotone dichotomy within this model (transducer-level CALM is not re-derived).
+(2)~Whenever an intermediate Lawvere poset $Y$ satisfies \emph{interpolation-splitting} (unifying meet- and join-splitting), $\Mmat(Q) = \begin{psmallmatrix}\Lfwd(Q) & \kglob(Q) \\ \kglob(Q) & \Lfwd(Q)\end{psmallmatrix}$ obeys the lax chain rule $\Mmat(Q_2 \circ Q_1) \le \Mmat(Q_2)\Mmat(Q_1)$, yielding double-negation cancellation and spectral parity bounds.
+Three formal counterexamples show key hypotheses cannot simply be dropped (including a $10\times$ violation on a 4-element diamond). All 73 named theorems (plus 5 instance blocks) are checked in Lean~4.36.0 (0 \texttt{sorry}, standard axioms only).
+
+\medskip
+\noindent\textbf{MSC 2020:} 68Q85, 06A06, 54E35, 68V20.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Distributed systems face a fundamental tension between latency (speculative local execution without synchronization) and consistency (never having to retract previously emitted outputs as concurrent state updates arrive). Hellerstein's CALM conjecture~\cite{hellerstein2010declarative,hellerstein2020keeping} and its formal proof by Ameloot, Neven, and Van den Bussche~\cite{ameloot2013relational} resolved this qualitatively, with recent generalizations to non-determinism~\cite{baccaert2026generalized} and arbitrary concurrent specifications~\cite{hellerstein2026complete}. In parallel, quantitative consistency-versus-coordination trade-offs have been studied via conit-based continuous consistency (TACT)~\cite{yu2002design}, demarcation protocols and bounded counters~\cite{barbara1994demarcation,balegas2015putting,roy2015homeostasis}, and directed program sensitivity calculi~\cite{reed2010distance,chaudhuri2010continuity}.
+
+Yet the qualitative Boolean dichotomy---monotone (zero coordination) versus non-monotone (coordination required)---leaves three quantitative questions unanswered:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \emph{Graded coordination trade-offs:} If a query has a small retraction sensitivity $\kglob(Q) > 0$ or bounded total retraction amplitude $\kscale(Q)\Delta$, how frequently must replicas run global barriers to keep speculative retraction within tolerance $\varepsilon$ at aggregate write rate $r$?
+  \item \emph{Compositional tracking across pipelines:} Given a multi-stage dataflow $Q_k \circ \cdots \circ Q_1$ combining monotone aggregations, bounded subtractions, and antitone filters, how do forward sensitivity and retraction sensitivity propagate—and how do even numbers of antitone stages cancel retraction?
+  \item \emph{Exact algebraic obstructions:} What structural property of an intermediate ordered metric space is strictly required for compositional retraction bounds to hold?
+\end{enumerate}
+
+We address all three questions by passing from Boolean-enriched preorders to finite, order-faithful generalized metric (Lawvere / quasi-metric) spaces~\cite{lawvere1973metric,bonsangue1998generalized}, where directed distance $\ldist(x, y)$ quantifies the \emph{monus defect} separating $x$ from being $\le y$ (as in monus provenance semirings~\cite{green2007provenance,geerts2010krelations}).
+
+\paragraph{Contributions and Formal Verification.}
+\begin{itemize}[leftmargin=1.5em]
+  \item We study finite, order-faithful \emph{Lawvere posets} and introduce the unified \emph{interpolation-splitting} condition (Definition~\ref{def:splitting}), proving that $\Rnn$ with monus, $\Rnn^d$ with $\ell_p$-monus ($1 \le p \le \infty$), $\N$ with truncated subtraction, and the \L{}ukasiewicz unit interval $[0, 1]$ satisfy both meet-splitting and join-splitting (Section~\ref{sec:spaces}).
+  \item In the \texttt{SpeculativeStep} state-pair model under a deterministic rate-bound assumption ($\Delta = r / f_{\mathrm{coord}}$), we formalize the scale-$\Delta$ retraction-modulus trade-off (Proposition~\ref{thm:calm-tradeoff}): parts~(a)--(c) express the direct supremum consequences of $\kscale(Q)$ (with the implicit feasibility condition $f_{\mathrm{coord}} \ge \kappa_{r/f_{\mathrm{coord}}}(Q) r / \varepsilon$ becoming explicit for positively homogeneous queries where $\kscale = \kglob$), recovering the monotone/non-monotone dichotomy within this state-pair model (Section~\ref{sec:calm}).
+  \item Our central mathematical contribution is the commutative symmetric-Toeplitz $2\times 2$ semiring $\mathrm{RetractMat}$ and the \emph{Lax $2\times 2$ Monus-Retraction Chain Rule} $\Mmat(Q_2 \circ Q_1) \le \Mmat(Q_2)\Mmat(Q_1)$ under interpolation-splitting, yielding double-negation retraction cancellation and an exact eigenvalue closed form for iterated pipelines (Section~\ref{sec:matrix}).
+  \item We construct and formally verify three boundary counterexamples showing key hypotheses cannot simply be dropped (Section~\ref{sec:counterexamples}): a 4-element diamond poset demonstrating a $10\times$ failure of the $2\times 2$ bound without splitting, strict sub-multiplicativity refuting general exact functoriality, and a saturating query exhibiting a $10\times$ gap between $\kscale$ and $\kglob$.
+  \item All 73 named theorems (plus 5 typeclass instance blocks checked by \texttt{lake build}) are mechanized in Lean~4.36.0 across 7 modules (2,044~LOC, \texttt{\small Mathlib} rev.\ \texttt{\small fc4f59e5}, zero \texttt{sorry}, standard axioms only), accompanied by a Python numerical sanity check (Section~\ref{sec:verification}).
+\end{itemize}
+
+\section{Lawvere Posets, Directed Moduli, and Splitting Conditions}
+\label{sec:spaces}
+
+\begin{definition}[Lawvere Poset]
+\label{def:lawvere-poset}
+A \emph{(finite-valued) Lawvere poset} $(X, \le, \ldist_X)$ consists of a partially ordered set $(X, \le)$ and a function $\ldist_X : X \times X \to \Rnn$ such that for all $x, y, z \in X$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \emph{Nonnegativity:} $\ldist_X(x, y) \ge 0$;
+  \item \emph{Order faithfulness:} $\ldist_X(x, y) = 0 \iff x \le y$;
+  \item \emph{Directed triangle inequality:} $\ldist_X(x, z) \le \ldist_X(x, y) + \ldist_X(y, z)$.
+\end{enumerate}
+\end{definition}
+
+Note the orientation: $\ldist_X(x, y)$ measures how much $x$ \emph{exceeds} $y$ (so $\ldist_X(x, y) = 0$ precisely when $x \le y$). Whenever $x \le x'$, state growth has magnitude $\ldist_X(x', x) \ge 0$ (and $\ldist_X(x, x') = 0$). Immediate consequences of the triangle inequality and order faithfulness are $\ldist_X(x, x) = 0$, antitonicity in the second argument ($y \le z \implies \ldist_X(x, z) \le \ldist_X(x, y)$), and monotonicity in the first argument ($x \le y \implies \ldist_X(x, z) \le \ldist_X(y, z)$).
+
+\begin{definition}[Meet-Splitting, Join-Splitting, and Interpolation-Splitting]
+\label{def:splitting}
+Let $(Y, \le, \ldist_Y)$ be a Lawvere poset.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item $Y$ is \emph{meet-splitting} if $(Y, \le)$ is a meet-semilattice and $\ldist_Y(y_1, y_1 \wedge y_2) \le \ldist_Y(y_1, y_2)$ for all $y_1, y_2 \in Y$. Since $y_1 \wedge y_2 \le y_2$ forces the reverse inequality by antitonicity, meet-splitting is equivalent to the exact identities $\ldist_Y(y_1, y_1 \wedge y_2) = \ldist_Y(y_1, y_2)$ and $\ldist_Y(y_2, y_1 \wedge y_2) = \ldist_Y(y_2, y_1)$.
+  \item $Y$ is \emph{join-splitting} if $(Y, \le)$ is a join-semilattice and $\ldist_Y(y_1 \vee y_2, y_1) \le \ldist_Y(y_2, y_1)$ for all $y_1, y_2 \in Y$, equivalently $\ldist_Y(y_1 \vee y_2, y_1) = \ldist_Y(y_2, y_1)$ and $\ldist_Y(y_1 \vee y_2, y_2) = \ldist_Y(y_1, y_2)$.
+  \item $Y$ is \emph{interpolation-splitting} if for every pair $y_1, y_2 \in Y$, there exists either a lower witness $m \le y_1, y_2$ with $\ldist_Y(y_1, m) \le \ldist_Y(y_1, y_2)$ and $\ldist_Y(y_2, m) \le \ldist_Y(y_2, y_1)$, or an upper witness $j \ge y_1, y_2$ with $\ldist_Y(j, y_1) \le \ldist_Y(y_2, y_1)$ and $\ldist_Y(j, y_2) \le \ldist_Y(y_1, y_2)$.
+\end{enumerate}
+\end{definition}
+
+Clearly both meet-splitting and join-splitting imply interpolation-splitting, which itself requires neither global binary meets nor global binary joins.
+
+\begin{proposition}[Canonical Meet- and Join-Splitting Spaces]
+\label{prop:instances}
+Each of the following spaces is a Lawvere poset satisfying both meet-splitting and join-splitting (hence interpolation-splitting):
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item $(\Rnn, \le, (a - b)_+)$ where $(t)_+ = \max(0, t)$;
+  \item $(\Rnn^d, \le_{\mathrm{coord}}, \ldist_p)$ for every $1 \le p < \infty$, with $\ldist_p(x, y) = \bigl(\sum_{i=1}^d (x_i - y_i)_+^p\bigr)^{1/p}$;
+  \item $(\Rnn^d, \le_{\mathrm{coord}}, \ldist_\infty)$ with $\ldist_\infty(x, y) = \max_{1 \le i \le d} (x_i - y_i)_+$ ($0$ if $d = 0$);
+  \item $(\N, \le, a \dot{-} b)$ with truncated natural subtraction;
+  \item the bounded \L{}ukasiewicz MV-chain $([0, 1], \le, (a - b)_+)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For (1), $(a - \min(a, b))_+ = (a - b)_+$ by case analysis on $a \le b$ vs.\ $b \le a$, and dually $(\max(a, b) - a)_+ = (b - a)_+$. For (2), order faithfulness follows from $(t)_+^p = 0 \iff t \le 0$; the directed triangle inequality follows from coordinatewise $(x_i - z_i)_+ \le (x_i - y_i)_+ + (y_i - z_i)_+$ combined with Minkowski's inequality on $\ell_p(\{1, \dots, d\})$; meet- and join-splitting follow coordinatewise from (1) and monotonicity of $u \mapsto u^{1/p}$. Cases (3)--(5) follow directly from (1) and coordinatewise lattice operations. (All five instances are formally verified in \texttt{LawvereCalm/Instances.lean} and \texttt{LawvereCalm/LPMonus.lean}.)
+\end{proof}
+
+\begin{definition}[Directed Sensitivity Moduli]
+\label{def:moduli}
+Let $Q : X \to Y$ be a map between Lawvere posets. We define its \emph{global forward expansion modulus} $\Lfwd(Q)$, \emph{global retraction modulus} $\kglob(Q)$, and \emph{scale-$\Delta$ retraction modulus} $\kscale(Q)$ (for $\Delta > 0$) by
+\begin{align}
+  \Lfwd(Q) &:= \sup\Bigl(\{0\} \cup \Bigl\{\frac{\ldist_Y(Q(x'), Q(x))}{\ldist_X(x', x)} : x \le x',\; \ldist_X(x', x) > 0\Bigr\}\Bigr), \\
+  \kglob(Q) &:= \sup\Bigl(\{0\} \cup \Bigl\{\frac{\ldist_Y(Q(x), Q(x'))}{\ldist_X(x', x)} : x \le x',\; \ldist_X(x', x) > 0\Bigr\}\Bigr), \\
+  \kscale(Q) &:= \sup\Bigl(\{0\} \cup \Bigl\{\frac{\ldist_Y(Q(x), Q(x'))}{\Delta} : x \le x',\; \ldist_X(x', x) \le \Delta\Bigr\}\Bigr).
+\end{align}
+We say $Q$ has finite forward (resp.\ retraction) modulus if there exists $L \ge 0$ (resp.\ $\kappa \ge 0$) such that $\ldist_Y(Q(x'), Q(x)) \le L\,\ldist_X(x', x)$ (resp.\ $\ldist_Y(Q(x), Q(x')) \le \kappa\,\ldist_X(x', x)$) for all $x \le x'$.
+\end{definition}
+
+\begin{lemma}[Basic Modulus Properties and Boolean Recovery]
+\label{lem:moduli-basic}
+For any $Q : X \to Y$ between Lawvere posets:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item If $Q$ has finite retraction modulus, then $\kscale(Q) \le \kglob(Q)$ for all $\Delta > 0$, and $\kglob(Q)$ is the least global retraction constant.
+  \item \emph{Boolean CALM Recovery:} If $Q$ has finite retraction modulus, then $Q$ is monotone ($\forall x \le x',\, Q(x) \le Q(x')$) if and only if $\kglob(Q) = 0$.
+  \item \emph{Antitone Recovery:} If $Q$ has finite forward modulus, then $Q$ is antitone ($\forall x \le x',\, Q(x') \le Q(x)$) if and only if $\Lfwd(Q) = 0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (i), whenever $x \le x'$ and $\ldist_X(x', x) \le \Delta$, we have $\ldist_Y(Q(x), Q(x')) \le \kglob(Q)\ldist_X(x', x) \le \kglob(Q)\Delta$, so dividing by $\Delta > 0$ and taking the supremum gives $\kscale(Q) \le \kglob(Q)$. For (ii), $Q(x) \le Q(x') \iff \ldist_Y(Q(x), Q(x')) = 0$ by Definition~\ref{def:lawvere-poset}(ii), and similarly for (iii).
+\end{proof}
+
+\section{Scale-Aware Retraction Moduli in the \texttt{SpeculativeStep} Model}
+\label{sec:calm}
+
+Consider a grow-only multi-replica system whose replica states evolve monotonically in a Lawvere poset $(X, \le, \ldist_X)$. As a modeling assumption (deterministic write-rate bound plus instantaneous barriers; genuinely asynchronous systems with unbounded delays require an explicit delay bound), suppose concurrent updates arrive at aggregate $\ldist_X$-rate $r > 0$ and global barriers at frequency $f_{\mathrm{coord}} > 0$ cap total concurrent unmerged $\ldist_X$-mass between barriers by $\Delta := r / f_{\mathrm{coord}}$. Then any multi-hop sequence $s_0 \le s_1 \le \cdots \le s_n$ with $\sum_{i=0}^{n-1} \ldist_X(s_{i+1}, s_i) \le \Delta$ satisfies $s_0 \le s_n$ and $\ldist_X(s_n, s_0) \le \Delta$ by repeated application of the directed triangle inequality (\texttt{chain\_mass\_le}).
+
+Accordingly, a \emph{valid speculative step} at unmerged mass budget $\Delta > 0$ is a pair $(x_{\mathrm{loc}}, x_{\mathrm{mrg}}) \in X^2$ with $x_{\mathrm{loc}} \le x_{\mathrm{mrg}}$ and $\ldist_X(x_{\mathrm{mrg}}, x_{\mathrm{loc}}) \le \Delta$, representing a local replica state $x_{\mathrm{loc}}$ and the post-barrier merged global state $x_{\mathrm{mrg}}$. Its \emph{speculative retraction error} under query $Q : X \to Y$ is $\varepsilon_{\mathrm{retract}}(x_{\mathrm{loc}}, x_{\mathrm{mrg}}) := \ldist_Y(Q(x_{\mathrm{loc}}), Q(x_{\mathrm{mrg}}))$.
+
+\begin{proposition}[Scale-Aware Retraction Trade-Off in the \texttt{SpeculativeStep} Model]
+\label{thm:calm-tradeoff}
+Let $Q : X \to Y$ be a query between Lawvere posets, let $r > 0$ be the aggregate write rate, let $f_{\mathrm{coord}} > 0$ be the global barrier frequency, and set $\Delta := r / f_{\mathrm{coord}}$. Parts~(a)--(c) formalize the direct supremum consequences of Definition~\ref{def:moduli}:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \emph{Upper Bound:} If $Q$ has finite scale-$\Delta$ retraction modulus, every valid speculative step $(x_{\mathrm{loc}}, x_{\mathrm{mrg}})$ satisfies
+  \[
+    \ldist_Y\bigl(Q(x_{\mathrm{loc}}), Q(x_{\mathrm{mrg}})\bigr) \;\le\; \kscale(Q)\,\frac{r}{f_{\mathrm{coord}}} \;\le\; \kglob(Q)\,\frac{r}{f_{\mathrm{coord}}},
+  \]
+  where the second inequality holds whenever $\kglob(Q) < \infty$.
+  \item \emph{Tight Two-Partition Realization:} If $\kscale(Q) > 0$, then for every $\eta < \kscale(Q)\Delta$ there exists a valid speculative step $(x_{\mathrm{loc}}, x_{\mathrm{mrg}})$ with $x_{\mathrm{loc}} \le x_{\mathrm{mrg}}$ and $\ldist_X(x_{\mathrm{mrg}}, x_{\mathrm{loc}}) \le \Delta$ such that $\ldist_Y(Q(x_{\mathrm{loc}}), Q(x_{\mathrm{mrg}})) > \eta$.
+  \item \emph{Implicit Frequency Feasibility Condition:} Any protocol that emits $Q(x_{\mathrm{loc}})$ on its current unmerged state (the \texttt{SpeculativeStep} model) at barrier frequency $f_{\mathrm{coord}} > 0$ guaranteeing worst-case retraction $\le \varepsilon$ ($\varepsilon > 0$) across all valid steps must obey
+  \[
+    \varepsilon \cdot f_{\mathrm{coord}} \;\ge\; \kscale(Q) \cdot r, \qquad\text{equivalently}\qquad f_{\mathrm{coord}} \;\ge\; \frac{\kappa_{r/f_{\mathrm{coord}}}(Q)\, r}{\varepsilon},
+  \]
+  an implicit inequality in $f_{\mathrm{coord}}$ (explicit when $\kscale = \kglob$, as in~(e)).
+  \item \emph{State-Pair Monotonicity Dichotomy:} If $Q$ is monotone ($\kglob(Q) = 0$), speculative retraction is identically $0$ for every $\Delta$, permitting $f_{\mathrm{coord}} = 0$. Conversely, if $Q$ is not monotone, some unmerged pair incurs strictly positive retraction.
+  \item \emph{Positive-Homogeneity Scale Invariance:} If $X, Y$ carry positive scalar actions scaling $\le$ and $\ldist$ linearly, $Q$ has finite retraction modulus, and $Q(c \cdot x) = c \cdot Q(x)$ for all $c > 0$, then $\kscale(Q) = \kglob(Q)$ identically for all $\Delta > 0$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Part (a) follows immediately from Definition~\ref{def:moduli} and Lemma~\ref{lem:moduli-basic}(i). For (b), since $\eta / \Delta < \kscale(Q)$ and $\kscale(Q) > 0$, we have $\max(0, \eta / \Delta) < \kscale(Q)$. By definition of the supremum in $\kscale(Q)$, there exists $(x, x')$ with $x \le x'$, $\ldist_X(x', x) \le \Delta$, and $\ldist_Y(Q(x), Q(x')) / \Delta > \max(0, \eta / \Delta) \ge \eta / \Delta$; multiplying by $\Delta > 0$ gives the witness. For (c), suppose to the contrary that $\varepsilon f_{\mathrm{coord}} < \kscale(Q) r$; then $\kscale(Q) > 0$ and $\varepsilon < \kscale(Q)\Delta$, so (b) produces a valid schedule with retraction $> \varepsilon$, contradiction. Part (d) follows from order faithfulness. For (e), given any $x \le x'$ with $\ldist_X(x', x) > 0$, rescaling by $c := \Delta / \ldist_X(x', x) > 0$ yields $c x \le c x'$ with $\ldist_X(c x', c x) = \Delta$ and $\ldist_Y(Q(c x), Q(c x')) / \Delta = \ldist_Y(Q(x), Q(x')) / \ldist_X(x', x)$, proving $\kglob(Q) \le \kscale(Q) \le \kglob(Q)$.
+\end{proof}
+
+\begin{remark}[Model Scope]
+Theorem~\ref{thm:calm-tradeoff} is formalized in the \texttt{SpeculativeStep} state-pair abstraction (every replica speculatively emits $Q(x_{\mathrm{loc}})$ on its current unmerged state $x_{\mathrm{loc}}$ before synchronizing to $x_{\mathrm{mrg}}$). Full asynchronous relational transducers~\cite{ameloot2013relational,baccaert2026generalized} can additionally reduce retraction by buffering outputs or emitting conservative lower envelopes $\inf_{x' \ge x_{\mathrm{loc}}} Q(x')$ at the cost of increased response latency; Theorem~\ref{thm:calm-tradeoff} captures the exact worst-case retraction incurred whenever local evaluation of $Q$ is performed without such withholding.
+\end{remark}
+
+\section{The Lax \texorpdfstring{$2\times 2$}{2x2} Monus-Retraction Matrix Semiring Calculus}
+\label{sec:matrix}
+
+To track how monotonicity and non-monotonicity compose across multi-stage query pipelines, define the commutative semiring $\mathrm{RetractMat}$ of nonnegative $2\times 2$ symmetric-Toeplitz matrices:
+\[
+  M(a, b) := \begin{pmatrix} a & b \\ b & a \end{pmatrix}, \qquad a, b \in \Rnn,
+\]
+with entrywise partial order $(a, b) \le (a', b') \iff (a \le a' \wedge b \le b')$, identity $I = M(1, 0)$, negation involution $J = M(0, 1)$ ($J^2 = I$), and matrix multiplication
+\[
+  M(a, b)\, M(c, d) = M(ac + bd,\; ad + bc).
+\]
+In the orthogonal eigenbasis $\{(1, 1)^T, (1, -1)^T\}$, $M(a, b)$ diagonalizes with eigenvalues $\lambda_+ = a + b$ (total Lipschitz amplitude) and $\lambda_- = a - b$ (signed parity surplus). Consequently, for every $k \in \N$,
+\begin{equation}
+\label{eq:spectral-pow}
+  M(a, b)^k = M\!\left(\frac{(a+b)^k + (a-b)^k}{2},\; \frac{(a+b)^k - (a-b)^k}{2}\right).
+\end{equation}
+For any finite-modulus query $Q : X \to Y$, we define its sensitivity matrix by $\Mmat(Q) := M(\Lfwd(Q), \kglob(Q))$.
+
+\begin{theorem}[Lax $2\times 2$ Monus-Retraction Chain Rule]
+\label{thm:matrix-chain}
+Let $Q_1 : X \to Y$ and $Q_2 : Y \to Z$ be finite-modulus queries between Lawvere posets. If the intermediate space $Y$ satisfies \emph{interpolation-splitting} (in particular, if $Y$ satisfies meet-splitting or join-splitting), then $Q_2 \circ Q_1$ has finite moduli and satisfies the entrywise matrix inequality
+\begin{equation}
+\label{eq:lax-chain}
+  \Mmat(Q_2 \circ Q_1) \;\le\; \Mmat(Q_2)\,\Mmat(Q_1),
+\end{equation}
+explicitly:
+\begin{align}
+  \Lfwd(Q_2 \circ Q_1) &\le \Lfwd(Q_2)\Lfwd(Q_1) + \kglob(Q_2)\kglob(Q_1), \\
+  \kglob(Q_2 \circ Q_1) &\le \Lfwd(Q_2)\kglob(Q_1) + \kglob(Q_2)\Lfwd(Q_1).
+\end{align}
+\end{theorem}
+\begin{proof}
+Fix $x \le x'$ in $X$, and write $y = Q_1(x)$, $y' = Q_1(x')$. By interpolation-splitting on $Y$, either there exists a lower witness $m \le y, y'$ with $\ldist_Y(y, m) \le \ldist_Y(y, y')$ and $\ldist_Y(y', m) \le \ldist_Y(y', y)$, or an upper witness $j \ge y, y'$ with $\ldist_Y(j, y) \le \ldist_Y(y', y)$ and $\ldist_Y(j, y') \le \ldist_Y(y, y')$.
+
+In the lower-witness case, applying the directed triangle inequality on $Z$ through $Q_2(m)$ and using $m \le y$ and $m \le y'$:
+\begin{align*}
+  \ldist_Z(Q_2(y), Q_2(y')) &\le \ldist_Z(Q_2(y), Q_2(m)) + \ldist_Z(Q_2(m), Q_2(y')) \\
+  &\le \Lfwd(Q_2)\,\ldist_Y(y, m) + \kglob(Q_2)\,\ldist_Y(y', m) \\
+  &\le \Lfwd(Q_2)\,\ldist_Y(y, y') + \kglob(Q_2)\,\ldist_Y(y', y) \\
+  &\le \bigl(\Lfwd(Q_2)\kglob(Q_1) + \kglob(Q_2)\Lfwd(Q_1)\bigr)\,\ldist_X(x', x).
+\end{align*}
+Swapping $y$ and $y'$ yields the forward bound:
+\begin{align*}
+  \ldist_Z(Q_2(y'), Q_2(y)) &\le \ldist_Z(Q_2(y'), Q_2(m)) + \ldist_Z(Q_2(m), Q_2(y)) \\
+  &\le \Lfwd(Q_2)\,\ldist_Y(y', m) + \kglob(Q_2)\,\ldist_Y(y, m) \\
+  &\le \bigl(\Lfwd(Q_2)\Lfwd(Q_1) + \kglob(Q_2)\kglob(Q_1)\bigr)\,\ldist_X(x', x).
+\end{align*}
+In the upper-witness case, applying the triangle inequality through $Q_2(j)$ with $y, y' \le j$:
+\begin{align*}
+  \ldist_Z(Q_2(y), Q_2(y')) &\le \ldist_Z(Q_2(y), Q_2(j)) + \ldist_Z(Q_2(j), Q_2(y')) \\
+  &\le \kglob(Q_2)\,\ldist_Y(j, y) + \Lfwd(Q_2)\,\ldist_Y(j, y') \\
+  &\le \kglob(Q_2)\,\ldist_Y(y', y) + \Lfwd(Q_2)\,\ldist_Y(y, y') \\
+  &\le \bigl(\Lfwd(Q_2)\kglob(Q_1) + \kglob(Q_2)\Lfwd(Q_1)\bigr)\,\ldist_X(x', x),
+\end{align*}
+and symmetrically for $\ldist_Z(Q_2(y'), Q_2(y))$. Taking suprema over $x \le x'$ with $\ldist_X(x', x) > 0$ yields~\eqref{eq:lax-chain}.
+\end{proof}
+
+\begin{corollary}[Double-Negation Retraction Cancellation and $k$-Stage Pipelines]
+\label{cor:double-neg}
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \emph{Double-Negation Cancellation (splitting-free):} If $f : X \to Y$ and $g : Y \to Z$ are both antitone ($\Lfwd(f) = \Lfwd(g) = 0$, finite retraction moduli), then $x \le x' \implies f(x') \le f(x) \implies g(f(x)) \le g(f(x'))$ directly without requiring interpolation-splitting on $Y$, so $\kglob(g \circ f) = 0$ and $\Lfwd(g \circ f) \le \kglob(g)\kglob(f)$. (In Lean, \texttt{\small double\_\allowbreak negation\_\allowbreak cancellation} obtains this as an immediate specialization of Theorem~\ref{thm:matrix-chain} under \texttt{\small [InterpSplitting Y]}.)
+  \item For any bounded negation $\mathrm{neg}_C(x) = (C - x)_+$ on $\Rnn$ ($C > 0$), $\Mmat(\mathrm{neg}_C) = J = M(0, 1)$, $\Mmat(\mathrm{neg}_C)^2 = I = M(1, 0)$, and $\Mmat(\mathrm{neg}_C \circ \mathrm{neg}_C) = M(1, 0)$ identically.
+  \item By induction on Theorem~\ref{thm:matrix-chain}, any $k$-stage composition $Q_k \circ \cdots \circ Q_1$ through interpolation-splitting intermediate spaces satisfies $\Mmat(Q_k \circ \cdots \circ Q_1) \le \prod_{j=k}^1 \Mmat(Q_j)$; for an iterated endomorphism $Q^{[k]}$ on one interpolation-splitting space with bound $M(a, b)$ (mechanized in Lean as \texttt{composeList\_isMatrixBound} and \texttt{iterate\_isMatrixBound}), its forward and retraction moduli are bounded by~\eqref{eq:spectral-pow}.
+\end{enumerate}
+\end{corollary}
+
+\section{Boundary Counterexamples}
+\label{sec:counterexamples}
+
+Each of the following structural hypotheses in Proposition~\ref{thm:calm-tradeoff} and Theorem~\ref{thm:matrix-chain} cannot simply be dropped (we do not claim necessity of finiteness or $f_{\mathrm{coord}} > 0$).
+
+\begin{example}[Counterexample A: $10\times$ Failure Without Interpolation-Splitting]
+\label{ex:diamond}
+Let $Y = \{\bot, a, b, \top\}$ be the 4-element diamond poset ($\bot < a, b < \top$, $a$ and $b$ incomparable), with directed metric $\ldist_Y(x, y) = 0$ if $x \le y$, $\ldist_Y(a, b) = \ldist_Y(b, a) = 1$, and $\ldist_Y(a, \bot) = \ldist_Y(b, \bot) = \ldist_Y(\top, \bot) = \ldist_Y(\top, a) = \ldist_Y(\top, b) = 10$. All $4^3 = 64$ triangle inequalities hold (e.g., $\ldist_Y(a, \bot) = 10 \le 1 + 10 = \ldist_Y(a, b) + \ldist_Y(b, \bot)$), so $Y$ is a valid Lawvere poset. However, $a \wedge b = \bot$ has $\ldist_Y(a, \bot) = 10 > 1 = \ldist_Y(a, b)$ and $a \vee b = \top$ has $\ldist_Y(\top, a) = 10 > 1 = \ldist_Y(b, a)$, so $Y$ violates interpolation-splitting.
+
+Let $X = \{0 < 1\}$ with $\ldist_X(1, 0) = 1$, $Q_1(0) = a$, $Q_1(1) = b$, and $Q_2 : Y \to \Rnn$ with $Q_2(\bot) = 10$, $Q_2(a) = 20$, $Q_2(b) = 0$, $Q_2(\top) = 10$. Direct inspection of all ordered pairs gives $\Mmat(Q_1) = M(1, 1)$ and $\Mmat(Q_2) = M(1, 1)$, so $\Mmat(Q_2)\Mmat(Q_1) = M(2, 2)$ predicts $\kglob(Q_2 \circ Q_1) \le 2$. Yet $(Q_2 \circ Q_1)(0) = 20$ and $(Q_2 \circ Q_1)(1) = 0$, giving $\kglob(Q_2 \circ Q_1) = 20$---a \textbf{$10\times$ violation}.
+\end{example}
+
+\begin{example}[Counterexample B: Strict Sub-Multiplicativity]
+\label{ex:strict-lax}
+Let $Q_1 : \Rnn \to (\Rnn^2, \ldist_1)$ be $Q_1(x) = (x, (1 - x)_+)$ and $Q_2(u, v) = u$. Then $\Mmat(Q_1) = M(1, 1)$ and $\Mmat(Q_2) = M(1, 0)$, so $\Mmat(Q_2)\Mmat(Q_1) = M(1, 1)$, whereas $Q_2 \circ Q_1 = \mathrm{id}_{\Rnn}$ has $\Mmat(Q_2 \circ Q_1) = M(1, 0) < M(1, 1)$ strictly. Thus $\Mmat$ is not in general an exact semiring homomorphism (though exactness can hold for special pairs, e.g., compositions with identities).
+\end{example}
+
+\begin{example}[Counterexample C: Saturating Query Scale-Awareness Gap]
+\label{ex:saturating}
+Let $Q_{\mathrm{sat}}(x) = (1 - 10x)_+$ on $\Rnn$. Its global retraction modulus is $\kglob(Q_{\mathrm{sat}}) = 10$ (attained on $[0, 0.1]$), yet at unmerged mass budget $\Delta = r / f_{\mathrm{coord}} = 1$, the maximum possible output drop is $1 - 0 = 1$, giving $\kappa_1(Q_{\mathrm{sat}}) = 1 \ll 10 = \kglob(Q_{\mathrm{sat}})$. Any naive scale-blind lower bound $\varepsilon \cdot f_{\mathrm{coord}} \ge \kglob(Q) \cdot r$ is therefore false by a factor of $10$ at $\Delta = 1$; exact tightness holds strictly for $\kscale(Q)$.
+\end{example}
+
+\section{Lean 4 Formal Verification and Numerical Stress-Testing}
+\label{sec:verification}
+
+The complete theory---Definitions~\ref{def:lawvere-poset}--\ref{def:moduli}, Proposition~\ref{prop:instances}, Theorems~\ref{thm:calm-tradeoff}--\ref{thm:matrix-chain}, Corollary~\ref{cor:double-neg}, and Counterexamples~\ref{ex:diamond}--\ref{ex:saturating}---is formally verified in Lean~4.36.0 against \texttt{Mathlib} commit \texttt{fc4f59e5} (Table~\ref{tab:lean}). Running \texttt{lake env lean scripts/AxCheck.lean} confirms all 73 named theorems depend solely on \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry} and zero custom axioms.
+
+\begin{table}[!ht]
+\centering
+\caption{Summary of the Lean~4.36.0 formalization (0~\texttt{sorry}, standard axioms only).}
+\label{tab:lean}
+\footnotesize
+\begin{tabular}{@{}lrrp{6.6cm}@{}}
+\toprule
+Module & LOC & Thms & Main Formalized Results \\
+\midrule
+\texttt{LawvereCalm/Basic.lean} & 119 & 12 & \texttt{LawverePoset}, \texttt{Meet/Join/InterpSplitting} \\
+\texttt{LawvereCalm/Moduli.lean} & 270 & 16 & $\Lfwd, \kglob, \kscale$, Boolean CALM \& antitone recovery \\
+\texttt{LawvereCalm/MatrixCalculus.lean} & 397 & 17 & \texttt{RetractMat} semiring, Thm~\ref{thm:matrix-chain}, double negation, spectral pow \\
+\texttt{LawvereCalm/CoordinationLaw.lean} & 232 & 9 & Multi-hop mass bound, Prop.~\ref{thm:calm-tradeoff}(a)--(e) \\
+\texttt{LawvereCalm/Instances.lean} & 278 & --- & Instances: $\Rnn$, $\ell_1$, $\ell_\infty$, $\N$, \L{}ukasiewicz $[0,1]$ \\
+\texttt{LawvereCalm/LPMonus.lean} & 211 & 6 & General $\ell_p$-monus ($p \ge 1$) via Minkowski, exact $\mathrm{neg}_C^2$ \\
+\texttt{LawvereCalm/Counterexamples.lean} & 444 & 13 & Counterexamples A (10$\times$), B (lax), C (scale gap) \\
+\texttt{scripts/AxCheck.lean} + root & 93 & 73 & Exhaustive \texttt{\#print axioms} receipt \\
+\midrule
+\textbf{Total} & \textbf{2,044} & \textbf{73} & \textbf{0~\texttt{sorry}, 0 custom axioms} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As a numerical sanity check, the standalone script \texttt{\small verify/verify\_\allowbreak lawvere\_\allowbreak calm.py} evaluates Theorem~\ref{thm:matrix-chain} across 20,000 random ordered pairs on a 2-stage $\ell_1$-monus piecewise-linear pipeline (bound $\Mmat(Q_2)\Mmat(Q_1) = M(3.55, 3.45)$ vs.\ empirical $(2.6416, 2.1818)$) and a 5-stage affine-ReLU pipeline across $\ell_1, \ell_2, \ell_4, \ell_\infty$ (where the compositional upper bound is conservative at $\approx 62$--$83$ vs.\ empirical $\approx 1$, confirming validity without claiming tightness), verifies the spectral power closed form~\eqref{eq:spectral-pow} to $1.14 \times 10^{-13}$ for $k = 1, \dots, 11$, and evaluates the two-partition retraction product across $f_{\mathrm{coord}} \in [0.5, 100]$.
+
+\section{Related Work and Conclusion}
+\label{sec:related}
+
+Classical CALM theory~\cite{hellerstein2010declarative,ameloot2013relational,hellerstein2020keeping} and its generalizations~\cite{baccaert2026generalized,hellerstein2026complete} establish qualitative necessary and sufficient conditions for coordination freedom in transducer networks. Quantitative consistency-versus-coordination trade-offs have long been studied via continuous consistency conits (TACT)~\cite{yu2002design}, demarcation protocols~\cite{barbara1994demarcation}, bounded counters and invariant-confluence systems~\cite{balegas2015putting,roy2015homeostasis}, and directed sensitivity / continuity type systems for programs~\cite{reed2010distance,chaudhuri2010continuity}. Complementing these lines via order-faithful generalized metric spaces~\cite{lawvere1973metric,bonsangue1998generalized} and monus provenance semirings~\cite{green2007provenance,geerts2010krelations}, our Lean~4 formalization isolates interpolation-splitting as a structural condition for a $2\times 2$ monotone/antitone sensitivity calculus, together with explicit counterexamples when splitting or scale-awareness is dropped.
+
+\paragraph{Code Availability.}
+All Lean~4.36.0 modules, the axiom audit script (\texttt{\small scripts/AxCheck.lean}), and the numerical script are archived at\\
+{\small\url{https://github.com/jrobert1430-cyber/lawvere-calm-uncertainty-lean}}.
+
+\section*{AI-Assistance and Formal Verification Disclosure}
+
+Portions of the proof exploration, Lean~4 formalization, numerical scripting, and manuscript preparation were assisted by custom locally trained reasoning models and an automated formal-verification harness developed by the author, alongside general-purpose large language model assistants (Gemini and Claude). All 73 named theorems (plus 5 typeclass instance blocks checked by \texttt{lake build}) are independently machine-checked by the Lean~4.36.0 kernel against Mathlib using only the three standard axioms \texttt{\small [propext, Classical.choice, Quot.sound]}; none of these models or tools are required to verify any result in the paper.
+
+{\small
+\bibliographystyle{amsplain}
+\bibliography{references}
+}
+\end{document}

@@ -1,0 +1,121 @@
+{
+  "pipeline_l1_2stage": {
+    "n_pairs": 20000,
+    "M2_M1_fwd": 3.5500000000000003,
+    "M2_M1_ret": 3.45,
+    "emp_fwd": 2.6415890307273693,
+    "emp_ret": 2.1817624463576357,
+    "pass": true
+  },
+  "pipeline_lp_5stage": {
+    "l1": {
+      "bound_fwd": 82.82451110873195,
+      "bound_ret": 82.81090222181916,
+      "emp_fwd": 0.9962511156672754,
+      "emp_ret": 0.39370141654362073,
+      "pass": true
+    },
+    "l2": {
+      "bound_fwd": 71.20776303411006,
+      "bound_ret": 71.18356662750723,
+      "emp_fwd": 1.0948813098196704,
+      "emp_ret": 0.6070593766644155,
+      "pass": true
+    },
+    "l4": {
+      "bound_fwd": 66.29829005556533,
+      "bound_ret": 66.2736006871021,
+      "emp_fwd": 1.0834639726533675,
+      "emp_ret": 0.7037218955417507,
+      "pass": true
+    },
+    "linf": {
+      "bound_fwd": 61.899945497725234,
+      "bound_ret": 61.87749379617373,
+      "emp_fwd": 1.1066663309325446,
+      "emp_ret": 0.7743364201685485,
+      "pass": true
+    }
+  },
+  "double_negation_and_spectral": {
+    "kap_double_neg": 0.0,
+    "fwd_double_neg": 1.0000000000000777,
+    "max_spectral_pow_err_k1_11": 1.1368683772161603e-13,
+    "pass": true
+  },
+  "coordination_tradeoff_curve": [
+    {
+      "f_coord": 0.5,
+      "Delta": 8.0,
+      "hom_retract": 24.0,
+      "hom_product": 12.0,
+      "sat_retract": 1.0,
+      "sat_kappa_Delta": 0.125,
+      "sat_product": 0.5
+    },
+    {
+      "f_coord": 1.0,
+      "Delta": 4.0,
+      "hom_retract": 12.0,
+      "hom_product": 12.0,
+      "sat_retract": 1.0,
+      "sat_kappa_Delta": 0.25,
+      "sat_product": 1.0
+    },
+    {
+      "f_coord": 2.0,
+      "Delta": 2.0,
+      "hom_retract": 6.0,
+      "hom_product": 12.0,
+      "sat_retract": 1.0,
+      "sat_kappa_Delta": 0.5,
+      "sat_product": 2.0
+    },
+    {
+      "f_coord": 4.0,
+      "Delta": 1.0,
+      "hom_retract": 3.0,
+      "hom_product": 12.0,
+      "sat_retract": 1.0,
+      "sat_kappa_Delta": 1.0,
+      "sat_product": 4.0
+    },
+    {
+      "f_coord": 10.0,
+      "Delta": 0.4,
+      "hom_retract": 1.2000000000000002,
+      "hom_product": 12.000000000000002,
+      "sat_retract": 1.0,
+      "sat_kappa_Delta": 2.5,
+      "sat_product": 10.0
+    },
+    {
+      "f_coord": 40.0,
+      "Delta": 0.1,
+      "hom_retract": 0.30000000000000004,
+      "hom_product": 12.000000000000002,
+      "sat_retract": 1.0,
+      "sat_kappa_Delta": 10.0,
+      "sat_product": 40.0
+    },
+    {
+      "f_coord": 100.0,
+      "Delta": 0.04,
+      "hom_retract": 0.12,
+      "hom_product": 12.0,
+      "sat_retract": 0.4,
+      "sat_kappa_Delta": 10.0,
+      "sat_product": 40.0
+    }
+  ],
+  "counterexamples": {
+    "CX_A_diamond_bound": 2.0,
+    "CX_A_diamond_actual": 20.0,
+    "CX_A_violation_factor": 10.0,
+    "CX_B_strict_lax_ret_comp": 0.0,
+    "CX_B_strict_lax_ret_prod": 1.0,
+    "CX_C_sat_global_kappa": 10.0,
+    "CX_C_sat_scale1_kappa": 1.0,
+    "pass": true
+  }
+}
