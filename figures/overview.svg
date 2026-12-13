@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">Quantitative Lawvere-Metric Refinement of CALM Overview</title>
+  <desc id="desc">Three-panel overview of the Lean 4.36.0 Lawvere-CALM formalization: scale-aware uncertainty trade-off curve, lax 2x2 monus-retraction matrix semiring under interpolation-splitting, and verified bounds vs. sharp counterexamples.</desc>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="960" height="400" fill="#0f172a"/>
+
+  <!-- Header -->
+  <text x="20" y="30" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="17" font-weight="700">Quantitative Lawvere-Metric CALM: Uncertainty Principle &amp; 2×2 Matrix Calculus</text>
+  <text x="20" y="50" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="11.5">Lean 4.36.0 Formalization (73 theorems • 5 canonical spaces • 0 sorry • standard axioms)  |  2,044 LOC across 7 modules</text>
+
+  <!-- Verified Pill -->
+  <rect x="802" y="16" width="138" height="28" rx="14" fill="#052e16" stroke="#4ade80" stroke-width="1.2"/>
+  <text x="871" y="34" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">73/73 VERIFIED</text>
+
+  <!-- ==================== PANEL 1: UNCERTAINTY PRINCIPLE ==================== -->
+  <rect x="20" y="66" width="292" height="296" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="36" y="88" fill="#38bdf8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="13" font-weight="700">1. Scale-Aware Uncertainty Law</text>
+  <text x="36" y="105" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8">ε · f_coord ≥ κ_Δ(Q) · r   (Δ = r / f_coord)</text>
+
+  <!-- Plot Container -->
+  <rect x="36" y="116" width="260" height="146" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+
+  <!-- Gridlines (log10 y: 10->155, 1->196, 0.1->236) -->
+  <line x1="68" y1="155" x2="282" y2="155" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="68" y1="196" x2="282" y2="196" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="68" y1="236" x2="282" y2="236" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- Axes -->
+  <line x1="68" y1="128" x2="68" y2="240" stroke="#475569" stroke-width="1"/>
+  <line x1="68" y1="240" x2="282" y2="240" stroke="#475569" stroke-width="1"/>
+
+  <!-- Y labels -->
+  <text x="62" y="159" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">10</text>
+  <text x="62" y="200" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">1</text>
+  <text x="62" y="240" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">0.1</text>
+  <text x="46" y="186" text-anchor="middle" fill="#64748b" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="9" transform="rotate(-90 46 186)">retraction ε</text>
+
+  <!-- X labels -->
+  <text x="76" y="253" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">0.5</text>
+  <text x="140" y="253" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">2</text>
+  <text x="172" y="253" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">4</text>
+  <text x="236" y="253" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">40</text>
+  <text x="268" y="253" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">100</text>
+
+  <!-- Q_hom curve (cyan): (76,140) (108,152) (140,164) (172,176) (204,192) (236,217) (268,233) -->
+  <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="76,140 108,152 140,164 172,176 204,192 236,217 268,233"/>
+  <circle cx="76" cy="140" r="3" fill="#38bdf8"/>
+  <circle cx="108" cy="152" r="3" fill="#38bdf8"/>
+  <circle cx="140" cy="164" r="3" fill="#38bdf8"/>
+  <circle cx="172" cy="176" r="3" fill="#38bdf8"/>
+  <circle cx="204" cy="192" r="3" fill="#38bdf8"/>
+  <circle cx="236" cy="217" r="3" fill="#38bdf8"/>
+  <circle cx="268" cy="233" r="3" fill="#38bdf8"/>
+
+  <!-- Q_sat curve (purple): (76,196) ... (236,196) (268,212) -->
+  <polyline fill="none" stroke="#a78bfa" stroke-width="2.2" points="76,196 108,196 140,196 172,196 204,196 236,196 268,212"/>
+  <circle cx="76" cy="196" r="3" fill="#a78bfa"/>
+  <circle cx="108" cy="196" r="3" fill="#a78bfa"/>
+  <circle cx="140" cy="196" r="3" fill="#a78bfa"/>
+  <circle cx="172" cy="196" r="3" fill="#a78bfa"/>
+  <circle cx="204" cy="196" r="3" fill="#a78bfa"/>
+  <circle cx="236" cy="196" r="3" fill="#a78bfa"/>
+  <circle cx="268" cy="212" r="3" fill="#a78bfa"/>
+
+  <!-- Legend -->
+  <line x1="156" y1="129" x2="172" y2="129" stroke="#38bdf8" stroke-width="2.2"/>
+  <text x="177" y="132" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Q_hom (κ=3, r=4)</text>
+  <line x1="156" y1="143" x2="172" y2="143" stroke="#a78bfa" stroke-width="2.2"/>
+  <text x="177" y="146" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">Q_sat (κ=10, κ₁=1)</text>
+
+  <!-- Panel 1 Bottom Callouts -->
+  <rect x="36" y="270" width="260" height="38" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="46" y="286" fill="#a78bfa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="11" font-weight="700">CX-C Saturating Gap: κ = 10 vs κ₁ = 1</text>
+  <text x="46" y="301" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="10">Scale-aware bound avoids 10× over-sync at Δ = 1</text>
+
+  <rect x="36" y="314" width="260" height="38" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="46" y="330" fill="#4ade80" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="11" font-weight="700">Boolean CALM: κ(Q) = 0 ⇔ Monotone Q</text>
+  <text x="46" y="345" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="10">Two-partition schedule attains exact tightness</text>
+
+  <!-- ==================== PANEL 2: LAX 2x2 MATRIX CALCULUS ==================== -->
+  <rect x="328" y="66" width="304" height="296" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="344" y="88" fill="#a78bfa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="13" font-weight="700">2. Lax 2×2 Semiring &amp; Splitting</text>
+  <text x="344" y="105" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="11">Compositional bounds across k-stage pipelines</text>
+
+  <!-- Pipeline Flow Diagram -->
+  <rect x="344" y="122" width="48" height="34" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="368" y="143" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">X</text>
+
+  <line x1="392" y1="139" x2="434" y2="139" stroke="#64748b" stroke-width="1.5"/>
+  <polygon points="432,135 440,139 432,143" fill="#64748b"/>
+  <text x="415" y="132" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">Q₁</text>
+
+  <rect x="442" y="117" width="78" height="44" rx="6" fill="#0f172a" stroke="#4ade80" stroke-width="1.4"/>
+  <text x="481" y="135" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">Y</text>
+  <text x="481" y="151" text-anchor="middle" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">InterpSplit</text>
+
+  <line x1="520" y1="139" x2="562" y2="139" stroke="#64748b" stroke-width="1.5"/>
+  <polygon points="560,135 568,139 560,143" fill="#64748b"/>
+  <text x="543" y="132" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">Q₂</text>
+
+  <rect x="570" y="122" width="46" height="34" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="593" y="143" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">Z</text>
+
+  <!-- Matrix Chain Rule Box -->
+  <rect x="344" y="170" width="272" height="62" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="354" y="187" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">M(Q) = [[L₊(Q), κ(Q)], [κ(Q), L₊(Q)]]</text>
+  <text x="354" y="205" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">M(Q₂ ∘ Q₁) ≤ M(Q₂) · M(Q₁)</text>
+  <text x="354" y="222" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="10">CX-B strict laxness: [[1,0],[0,1]] &lt; [[1,1],[1,1]]</text>
+
+  <!-- Spectral & Double Negation Box -->
+  <rect x="344" y="240" width="272" height="60" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="354" y="257" fill="#38bdf8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="11" font-weight="700">Double Negation (J² = I): κ(neg_C²) = 0</text>
+  <text x="354" y="274" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">λ± = a ± b  →  Mᵏ closed form</text>
+  <text x="354" y="290" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="10">Spectral parity err ≤ 1.14×10⁻¹³ (k = 1..11)</text>
+
+  <!-- Canonical Splitting Spaces Box -->
+  <rect x="344" y="308" width="272" height="44" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="354" y="324" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="10">Canonical Meet &amp; Join Splitting Spaces:</text>
+  <text x="354" y="342" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8" font-weight="700">ℝ≥0 • ℓ₁ • ℓ∞ • ℓ_p (p≥1) • ℕ • [0,1] MV</text>
+
+  <!-- ==================== PANEL 3: VERIFIED BOUNDS VS COUNTEREXAMPLES ==================== -->
+  <rect x="648" y="66" width="292" height="296" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="664" y="88" fill="#4ade80" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="13" font-weight="700">3. Bounds vs. 10× Obstruction</text>
+  <text x="664" y="105" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="11">Lean 4 proofs &amp; 20,000-pair NumPy stress tests</text>
+
+  <!-- CX-A Box -->
+  <rect x="664" y="116" width="260" height="86" rx="6" fill="#0f172a" stroke="#991b1b" stroke-width="1.2"/>
+  <text x="674" y="133" fill="#f87171" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="11" font-weight="700">CX-A: Diamond (¬InterpSplitting)</text>
+
+  <text x="674" y="152" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="10">Predicted</text>
+  <rect x="732" y="143" width="12" height="11" rx="2" fill="#38bdf8"/>
+  <text x="750" y="152" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">2.0</text>
+
+  <text x="674" y="172" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="10">Actual κ</text>
+  <rect x="732" y="163" width="120" height="11" rx="2" fill="#f87171"/>
+  <text x="858" y="172" fill="#f87171" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">20.0 (10×)</text>
+
+  <text x="674" y="193" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="9.8">Without splitting, compositional bound fails 10×</text>
+
+  <!-- 2-Stage l1 Pipeline Box -->
+  <rect x="664" y="210" width="260" height="76" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="674" y="227" fill="#38bdf8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="11" font-weight="700">2-Stage ℓ₁ Pipeline (20k pairs) — PASS</text>
+
+  <text x="674" y="246" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">L₊</text>
+  <rect x="702" y="237" width="96" height="6" rx="2" fill="#38bdf8"/>
+  <rect x="702" y="245" width="71" height="6" rx="2" fill="#4ade80"/>
+  <text x="914" y="248" text-anchor="end" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8">2.64 ≤ 3.55</text>
+
+  <text x="674" y="269" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">κ</text>
+  <rect x="702" y="260" width="93" height="6" rx="2" fill="#38bdf8"/>
+  <rect x="702" y="268" width="59" height="6" rx="2" fill="#4ade80"/>
+  <text x="914" y="271" text-anchor="end" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8">2.18 ≤ 3.45</text>
+
+  <!-- 5-Stage lp Box -->
+  <rect x="664" y="294" width="260" height="58" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="674" y="311" fill="#4ade80" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="11" font-weight="700">5-Stage Affine-ReLU (ℓ₁, ℓ₂, ℓ₄, ℓ∞)</text>
+  <text x="674" y="328" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Bounds: 61.90–82.82 | Emp: 0.39–1.11</text>
+  <text x="674" y="343" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="9.8">All 4 metrics pass (20k pairs each)</text>
+
+  <!-- Footer -->
+  <text x="20" y="384" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif" font-size="10.5">Repo: jrobert1430-cyber/lawvere-calm-uncertainty-lean  •  Axiom Audit: lake env lean scripts/AxCheck.lean  •  Stress Suite: python3 verify/verify_lawvere_calm.py</text>
+</svg>

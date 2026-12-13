@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quantitative Lawvere-Metric Refinement of CALM — Lean 4.36.0 Formalization</title>
+  <meta name="description" content="Machine-checked Lean 4.36.0 formalization (73 theorems, 0 sorry, standard axioms only) of a scale-aware Lawvere-CALM uncertainty principle, interpolation-splitting, and a 2x2 monus-retraction composition calculus.">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --purple: #a78bfa;
+      --danger: #f87171;
+      --ok: #4ade80;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+      line-height: 1.2;
+      margin: 0 0 14px;
+      color: #f8fafc;
+    }
+    h2 {
+      font-size: 1.25rem;
+      margin: 36px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      color: #f8fafc;
+    }
+    p, li { color: var(--text); }
+    .lead {
+      font-size: 1.05rem;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+    .callout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin: 22px 0;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat .k { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat .v { font-size: 1.45rem; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+    .stat .v.bad { color: var(--danger); }
+    .stat .v.good { color: var(--ok); }
+    .stat .v.info { color: var(--accent); }
+    .stat .s { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    figure {
+      margin: 26px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    figure img { width: 100%; height: auto; display: block; border-radius: 8px; }
+    figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 10px; padding: 0 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      font-size: 0.92rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { background: #172033; color: #cbd5e1; font-weight: 600; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    .pill-bad { color: var(--danger); font-weight: 600; }
+    .pill-good { color: var(--ok); font-weight: 600; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: #1e293b;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #e2e8f0;
+    }
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    pre code { background: none; padding: 0; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 24px; }
+    .btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+    .btn:hover { background: #263449; text-decoration: none; }
+    footer {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Lean 4.36.0 Formalization &bull; Quantitative Distributed Systems</div>
+  <h1>A Quantitative Lawvere-Metric Refinement of CALM</h1>
+  <p class="lead">Replacing the classical binary CALM cliff with scale-aware retraction moduli, interpolation-splitting, and a lax <code>2×2</code> monotone/antitone composition calculus &mdash; verified in Lean 4 with zero <code>sorry</code>.</p>
+
+  <div class="links">
+    <a class="btn" href="https://github.com/jrobert1430-cyber/lawvere-calm-uncertainty-lean">GitHub Repository</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/lawvere-calm-uncertainty-lean/blob/main/paper/main.pdf">Manuscript (paper/main.pdf)</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/lawvere-calm-uncertainty-lean/blob/main/scripts/AxCheck.lean">Axiom Audit (AxCheck.lean)</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/lawvere-calm-uncertainty-lean/blob/main/verify/verify_lawvere_calm.py">verify_lawvere_calm.py</a>
+  </div>
+
+  <div class="callout">
+    <strong>Plain-English Bottom Line:</strong> Classical CALM draws a sharp binary line: monotone distributed queries need zero coordination, while <em>every</em> non-monotone query requires global barriers. Enriching posets with directed Lawvere distances yields an exact operational uncertainty law <code>ε · f_coord ≥ κ_Δ(Q) · r</code> (where <code>Δ = r / f_coord</code>) plus a lax <code>2×2</code> matrix calculus over pipelines. Paired antitone stages cancel retraction (<code>κ = 0</code>), saturating queries avoid up to <code>10×</code> over-synchronization, and a 4-element diamond counterexample proves interpolation-splitting cannot be dropped.
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="k">Lean 4.36.0 Theorems</div>
+      <div class="v good">73 / 73</div>
+      <div class="s">+ 5 instance blocks &bull; 0 sorry</div>
+    </div>
+    <div class="stat">
+      <div class="k">Verified Footprint</div>
+      <div class="v info">2,044 LOC</div>
+      <div class="s">7 modules &bull; Standard axioms only</div>
+    </div>
+    <div class="stat">
+      <div class="k">Non-Splitting Violation</div>
+      <div class="v bad">10× (20 vs 2)</div>
+      <div class="s">CX-A diamond (&not;InterpSplitting)</div>
+    </div>
+    <div class="stat">
+      <div class="k">Spectral Parity Error</div>
+      <div class="v good">1.14 &times; 10⁻¹³</div>
+      <div class="s">k = 1..11 &bull; 20,000 pairs/metric</div>
+    </div>
+  </div>
+
+  <figure>
+    <img src="overview.svg" alt="Overview of the Quantitative Lawvere-CALM Uncertainty Principle, 2x2 Matrix Calculus, and Verified Counterexamples">
+    <figcaption><strong>Left:</strong> Coordination-frequency trade-off at write rate <code>r = 4</code> comparing homogeneous <code>Q_hom</code> (<code>κ = 3</code>) against saturating <code>Q_sat</code> (<code>κ = 10</code>, <code>κ₁ = 1</code>). <strong>Center:</strong> Lax <code>2×2</code> monus-retraction matrix chain rule under <code>InterpSplitting</code>, double-negation cancellation, and canonical splitting spaces. <strong>Right:</strong> Formal <code>10×</code> non-splitting counterexample vs. passing 20,000-pair numerical stress tests.</figcaption>
+  </figure>
+
+  <h2>1. Lean 4.36.0 Formalization Summary</h2>
+  <p>Checked against <code>Mathlib</code> commit <code>fc4f59e5</code>; every theorem in <code>scripts/AxCheck.lean</code> depends solely on <code>[propext, Classical.choice, Quot.sound]</code>.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Module</th>
+        <th class="num">LOC</th>
+        <th class="num">Theorems</th>
+        <th>Main Formalized Results</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>LawvereCalm/Basic.lean</code></td>
+        <td class="num">119</td>
+        <td class="num">12</td>
+        <td><code>LawverePoset</code>, <code>MeetSplitting</code>, <code>JoinSplitting</code>, <code>InterpSplitting</code></td>
+      </tr>
+      <tr>
+        <td><code>LawvereCalm/Moduli.lean</code></td>
+        <td class="num">270</td>
+        <td class="num">16</td>
+        <td><code>forwardModulus</code> (<code>L₊</code>), <code>retractionModulus</code> (<code>κ</code>), <code>scaleRetractionModulus</code> (<code>κ_Δ</code>), Boolean CALM recovery</td>
+      </tr>
+      <tr>
+        <td><code>LawvereCalm/MatrixCalculus.lean</code></td>
+        <td class="num">397</td>
+        <td class="num">17</td>
+        <td><code>RetractMat</code> semiring, lax chain rule, double-negation cancellation, spectral powers</td>
+      </tr>
+      <tr>
+        <td><code>LawvereCalm/CoordinationLaw.lean</code></td>
+        <td class="num">232</td>
+        <td class="num">9</td>
+        <td><code>SpeculativeStep</code>, multi-hop mass bound, uncertainty product &amp; frequency lower bounds</td>
+      </tr>
+      <tr>
+        <td><code>LawvereCalm/Instances.lean</code></td>
+        <td class="num">278</td>
+        <td class="num">&mdash;</td>
+        <td>5 splitting spaces: <code>ℝ≥0</code>, <code>ℓ₁</code>, <code>ℓ∞</code>, <code>ℕ</code>, and Łukasiewicz MV-chain <code>[0, 1]</code></td>
+      </tr>
+      <tr>
+        <td><code>LawvereCalm/LPMonus.lean</code></td>
+        <td class="num">211</td>
+        <td class="num">6</td>
+        <td>General <code>ℓ_p</code>-monus (<code>p ≥ 1</code>) via Minkowski's inequality, exact <code>negC²</code> cancellation</td>
+      </tr>
+      <tr>
+        <td><code>LawvereCalm/Counterexamples.lean</code></td>
+        <td class="num">444</td>
+        <td class="num">13</td>
+        <td>CX-A (<code>10×</code> diamond violation), CX-B (strict laxness), CX-C (saturating scale gap)</td>
+      </tr>
+      <tr>
+        <td><code>scripts/AxCheck.lean</code> + <code>LawvereCalm.lean</code></td>
+        <td class="num">93</td>
+        <td class="num">73</td>
+        <td>Exhaustive <code>#print axioms</code> audit (0 <code>sorry</code>, 0 custom axioms)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. Numerical Stress-Test Receipt &amp; Boundary Cases</h2>
+  <p>Standalone NumPy validation in <a href="https://github.com/jrobert1430-cyber/lawvere-calm-uncertainty-lean/blob/main/verify/verification_receipt.json"><code>verify/verification_receipt.json</code></a> evaluates <code>20,000</code> random ordered pairs per metric alongside all three boundary counterexamples:</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Check / Pipeline</th>
+        <th class="num">Predicted Bound</th>
+        <th class="num">Observed / Actual</th>
+        <th>Verdict</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>2-Stage ℓ₁ Pipeline</strong> (20,000 pairs)</td>
+        <td class="num">L₊ ≤ 3.5500 &bull; κ ≤ 3.4500</td>
+        <td class="num">L₊ = 2.6416 &bull; κ = 2.1818</td>
+        <td class="pill-good">PASS</td>
+      </tr>
+      <tr>
+        <td><strong>5-Stage Affine-ReLU (ℓ₁)</strong> (20,000 pairs)</td>
+        <td class="num">L₊ ≤ 82.8245 &bull; κ ≤ 82.8109</td>
+        <td class="num">L₊ = 0.9963 &bull; κ = 0.3937</td>
+        <td class="pill-good">PASS</td>
+      </tr>
+      <tr>
+        <td><strong>5-Stage Affine-ReLU (ℓ₂)</strong> (20,000 pairs)</td>
+        <td class="num">L₊ ≤ 71.2078 &bull; κ ≤ 71.1836</td>
+        <td class="num">L₊ = 1.0949 &bull; κ = 0.6071</td>
+        <td class="pill-good">PASS</td>
+      </tr>
+      <tr>
+        <td><strong>5-Stage Affine-ReLU (ℓ₄)</strong> (20,000 pairs)</td>
+        <td class="num">L₊ ≤ 66.2983 &bull; κ ≤ 66.2736</td>
+        <td class="num">L₊ = 1.0835 &bull; κ = 0.7037</td>
+        <td class="pill-good">PASS</td>
+      </tr>
+      <tr>
+        <td><strong>5-Stage Affine-ReLU (ℓ∞)</strong> (20,000 pairs)</td>
+        <td class="num">L₊ ≤ 61.8999 &bull; κ ≤ 61.8775</td>
+        <td class="num">L₊ = 1.1067 &bull; κ = 0.7743</td>
+        <td class="pill-good">PASS</td>
+      </tr>
+      <tr>
+        <td><strong>Double Negation <code>neg_C²</code></strong> (10,000 pairs)</td>
+        <td class="num">L₊ ≤ 1.0 &bull; κ = 0.0</td>
+        <td class="num">L₊ = 1.0000 &bull; κ = 0.0</td>
+        <td class="pill-good">PASS</td>
+      </tr>
+      <tr>
+        <td><strong>CX-A: 4-Element Diamond</strong> (&not;InterpSplitting)</td>
+        <td class="num">Naive bound = 2.0</td>
+        <td class="num">Actual κ = 20.0</td>
+        <td class="pill-bad">10× Violation</td>
+      </tr>
+      <tr>
+        <td><strong>CX-B: Strict Sub-Multiplicativity</strong></td>
+        <td class="num">Product ret = 1.0</td>
+        <td class="num">Composed ret = 0.0</td>
+        <td class="pill-good">Strict Laxness</td>
+      </tr>
+      <tr>
+        <td><strong>CX-C: Saturating Query <code>Q_sat</code></strong> (Δ = 1)</td>
+        <td class="num">Global κ = 10.0</td>
+        <td class="num">Scale-1 κ₁ = 1.0</td>
+        <td class="pill-good">10× Scale Gap</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Assumptions, Verification &amp; How to Challenge / Reproduce</h2>
+  <ul>
+    <li><strong><code>SpeculativeStep</code> execution scope:</strong> Models grow-only replicas directly emitting <code>Q(x_loc)</code> under deterministic unmerged mass budget <code>Δ = r / f_coord</code> between barriers. Transducers that buffer outputs or emit conservative lower envelopes trade response latency for lower retraction (see <code>paper/main.tex</code>).</li>
+    <li><strong>Why <code>InterpSplitting</code> matters:</strong> Intermediate spaces lacking meet-, join-, or interpolation-splitting break the <code>2×2</code> chain rule (formally witnessed by <code>DiamondPoset.diamond_tenfold_violation</code>, where <code>κ = 20</code> vs. predicted <code>2</code>).</li>
+    <li><strong>Audit hooks:</strong> Inspect <code>scripts/AxCheck.lean</code> to confirm all 73 theorems rely exclusively on <code>[propext, Classical.choice, Quot.sound]</code>, and inspect <code>LawvereCalm/Counterexamples.lean</code> for machine-checked boundary witnesses.</li>
+  </ul>
+  <pre><code># 1. Build all 7 Lean 4.36.0 modules (Mathlib rev fc4f59e5)
+lake build
+
+# 2. Run exhaustive #print axioms audit (73/73 theorems, 0 sorry, standard axioms only)
+lake env lean scripts/AxCheck.lean
+
+# 3. Run Python multi-metric numerical verification suite (requires numpy)
+python3 verify/verify_lawvere_calm.py</code></pre>
+
+  <footer>
+    Author: Josh Roberts &bull; Dual License: <code>Apache-2.0</code> (code/Lean) &amp; <code>CC-BY-4.0</code> (prose) &bull; <a href="https://github.com/jrobert1430-cyber/lawvere-calm-uncertainty-lean">jrobert1430-cyber/lawvere-calm-uncertainty-lean</a>
+  </footer>
+</main>
+</body>
+</html>
